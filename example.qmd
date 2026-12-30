@@ -1,0 +1,8 @@
+---
+title: "Fitting mixed models"
+bibliography: references.bib
+---
+
+We fit a mixed model with lme4 [@Bates2015] in R [@RCore].
+
+A coauthor cites the same method under a different key [@lme4].

@@ -1,0 +1,5 @@
+---
+bibliography: software.bib
+---
+
+We used R [@Rcore] and fitted a model with stats [@Rstats].

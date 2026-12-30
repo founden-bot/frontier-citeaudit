@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Citation review | Frontier</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#19191c;--soft:#56565d;--rule:#dedee2;--panel:#f7f7f8;--accent:#1f4ed8;--serif:Newsreader,Georgia,serif}
+body{margin:0 auto;padding:24px clamp(16px,5vw,36px) 48px;max-width:780px;background:white;color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-wrap:anywhere}
+header{display:flex;align-items:center;font:600 24px/1 var(--serif);letter-spacing:-.03em;gap:8px;padding-bottom:16px;border-bottom:1px solid var(--rule)}
+header svg{width:26px;height:26px}
+h1,h2{font-family:var(--serif);font-weight:550;letter-spacing:-.03em;line-height:1.15}
+h1{font-size:clamp(34px,6vw,48px);margin:28px 0 10px}
+h2{font-size:26px;margin:26px 0 10px}
+p{margin:8px 0;color:var(--soft)}.total{color:var(--ink);font-weight:600;margin-top:24px}
+ul{list-style:none;padding:0;margin:0}
+li,aside{border:1px solid var(--rule);border-radius:14px;padding:18px;margin:12px 0}
+li:has(:checked){background:var(--panel);border-color:var(--ink)}
+label{display:flex;align-items:flex-start;gap:12px;cursor:pointer}
+input{width:20px;height:20px;flex-shrink:0;margin:0;accent-color:var(--accent)}
+span,details,.flag{font-size:14px;color:var(--soft)}
+strong{display:block;color:var(--ink);font-weight:550;font-size:17px;padding:4px 0}
+code,pre{font:14px/1.5 "Geist Mono",ui-monospace,monospace;color:var(--ink)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);padding:12px;border-radius:8px}
+.flag{color:var(--ink);font-weight:550;border-left:3px solid var(--accent);padding-left:10px;margin:12px 0 8px 32px}
+details{margin:10px 0 0 32px}summary{min-height:32px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+output{font-variant-numeric:tabular-nums}nav{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+button,a{min-height:44px;font:inherit;font-size:15px;cursor:pointer;background:white;border-radius:10px;color:var(--ink);padding:10px 14px;border:1px solid var(--rule);line-height:1.4}
+button:hover,a:hover{border-color:var(--ink)}a.jump{background:white;color:var(--ink);border-color:var(--rule);margin:0}a.jump:hover{border-color:var(--ink)}button:focus-visible,summary:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button:disabled{opacity:.55;cursor:default}
+.primary,a{color:white;background:var(--accent);border-color:var(--accent)}
+a{display:inline-block;text-decoration:none;margin-top:6px}
+aside h2{margin-top:0}aside{background:var(--panel);margin-top:26px}
+footer{padding-top:24px}small{color:var(--soft)}
+[hidden]{display:none}
+@media print{nav,aside,footer,input,details,.actions{display:none}li{break-inside:avoid}body{padding:0}}
+</style>
+</head>
+<body>
+<header><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="100" height="100" aria-hidden="true">
+  <rect x="2" y="2" width="96" height="96" rx="22" fill="#2563EB" fill-opacity="0.12"/>
+  <path d="M22 74 V58 H42 V42 H62 V26 H78 V74 Z" fill="#2563EB"/>
+</svg> Frontier</header>
+<main>
+<h1>Citation review</h1>
+<p>Check for repeated DOIs, conflicting links and different versions of the same title. A flag is a reason to look closer. This review runs locally and cannot verify publication records.</p>
+<nav hidden aria-label="Select references">
+<button id="flag">Select flagged</button>
+<button id="all">Select all</button>
+<button id="none">Clear</button>
+<a class="jump" href="#export">Go to export</a>
+</nav>
+<div id="list">$body$</div>
+<section class="actions" id="export" hidden>
+<h2>Take a copy</h2>
+<p>Choose entries above to save a new .bib file. Pandoc converts the fields, so keep your original library. Check the previews for sensitive details before sharing.</p>
+<nav aria-label="Export references">
+<button id="save" class="primary" disabled>Save selected .bib</button>
+<output aria-live="polite"></output>
+</nav>
+<aside>
+<h2>Check against published records</h2>
+<p>Optional. Open Frontier and choose your saved file there. Nothing is sent by this report. You can check up to 100 entries for free. A corrected file and list of changes cost $$9 once for one paper.</p>
+<a href="https://frontierresearch.co/check/bibtex?utm_source=quarto&amp;utm_medium=extension&amp;utm_campaign=citeaudit&amp;utm_content=report" rel="noreferrer" target="_blank">Open the BibTeX checker</a>
+</aside>
+</section>
+</main>
+<footer><small>Frontier · Citeaudit for Quarto · Only citations in the document body are included.</small></footer>
+<script>
+(function(){
+  const boxes = Array.from(document.querySelectorAll('input.pick'));
+  if (!boxes.length) return;
+  document.querySelectorAll('nav,.actions').forEach(el => {el.hidden=false;});
+  const flagged = document.querySelector('#flag');
+  flagged.hidden = !document.querySelector('#flagged');
+  const save = document.querySelector('#save');
+  const selected = () => boxes.filter(box => box.checked);
+  function update() {
+    const n = selected().length;
+    save.disabled = n === 0;
+    document.querySelector('output').textContent = n + ' of ' + boxes.length + ' selected';
+  }
+  function choose(test) {boxes.forEach(b => {b.checked = test(b);}); update();}
+  flagged.onclick = () => choose(b => !!b.closest('#flagged'));
+  document.querySelector('#all').onclick = () => choose(() => true);
+  document.querySelector('#none').onclick = () => choose(() => false);
+  document.querySelector('#list').addEventListener('change', update);
+  save.onclick = () => {
+    const data = selected().map(b => b.closest('li').querySelector('pre').textContent).join('\n');
+    if (!data) return;
+    const link = document.createElement('a');
+    link.download = 'selected-references.bib';
+    link.href = URL.createObjectURL(new Blob([data], {type:'text/plain;charset=utf-8'}));
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
+  };
+  update();
+})();
+</script>
+</body>
+</html>
